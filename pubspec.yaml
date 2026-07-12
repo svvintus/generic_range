@@ -4,6 +4,7 @@ description: >-
   Easily create and work with intervals of any comparable type,
   featuring built-in support for integers and characters.
 version: 0.1.0+1
+repository: https://github.com/svvintus/generic_range
 
 
 environment:
