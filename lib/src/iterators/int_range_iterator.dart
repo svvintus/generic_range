@@ -1,3 +1,4 @@
+import 'package:range_generic/src/bounds.dart';
 import 'package:range_generic/src/iterators/range_iterator.dart';
 
 /// {@template int_range_iterator}
@@ -11,24 +12,14 @@ import 'package:range_generic/src/iterators/range_iterator.dart';
 /// {@endtemplate}
 class IntRangeIterator extends RangeIterator<int> {
   /// {@macro int_range_iterator}
-  IntRangeIterator(
-    this.start,
-    this.end, {
-    this.step = 1,
-    this.inclusive = false,
-  }) : super.checked(start, end, step, inclusive: inclusive);
-
-  @override
-  final int start;
-
-  @override
-  final int end;
+  ///
+  /// [start] and [end] are [Bound]s; pass [InclusiveBound] for [end] to
+  /// include it in the range.
+  IntRangeIterator(Bound<int> start, Bound<int> end, {this.step = 1})
+    : super.checked(start, end, step);
 
   @override
   final int step;
-
-  @override
-  final bool inclusive;
 
   @override
   int advance(int? current) => current == null ? start : current + step;

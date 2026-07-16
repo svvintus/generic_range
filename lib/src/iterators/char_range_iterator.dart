@@ -1,3 +1,4 @@
+import 'package:range_generic/src/bounds.dart';
 import 'package:range_generic/src/iterators/range_iterator.dart';
 
 /// {@template char_range_iterator}
@@ -14,27 +15,16 @@ import 'package:range_generic/src/iterators/range_iterator.dart';
 class CharRangeIterator extends RangeIterator<String> {
   /// {@macro char_range_iterator}
   ///
-  /// Asserts that [start] and [end] are single-character strings.
-  CharRangeIterator(
-    this.start,
-    this.end, {
-    this.step = 1,
-    this.inclusive = false,
-  }) : assert(start.length == 1, "'start' must be a single character"),
-       assert(end.length == 1, "'end' must be a single character"),
-       super.checked(start, end, step, inclusive: inclusive);
-
-  @override
-  final String start;
-
-  @override
-  final String end;
+  /// [start] and [end] are [Bound]s; pass [InclusiveBound] for [end] to
+  /// include it in the range. Asserts that both bound values are single
+  /// characters.
+  CharRangeIterator(Bound<String> start, Bound<String> end, {this.step = 1})
+    : assert(start.value.length == 1, "'start' must be a single character"),
+      assert(end.value.length == 1, "'end' must be a single character"),
+      super.checked(start, end, step);
 
   @override
   final int step;
-
-  @override
-  final bool inclusive;
 
   @override
   String advance(String? current) {
