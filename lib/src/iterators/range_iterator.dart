@@ -43,11 +43,14 @@ abstract class RangeIterator<T extends Comparable<Object>>
   T get end => _end.value;
 
   /// Whether [end] is included in the range.
-  bool get inclusive => _end.isInclusive;
+  bool get inclusive => _end is InclusiveBound;
 
   /// The gap the iterator moves on each turn, expressed as a [num].
   /// Concrete implementations use [int] for code-unit or integer steps.
   num get step;
+
+  /// The iteration direction: `+1` when [step] is positive, `-1` when negative.
+  int get _direction => step > 0 ? 1 : -1;
 
   /// The most recently advanced-to value, or `null` before the first
   /// [moveNext] or after exhaustion.
@@ -60,28 +63,31 @@ abstract class RangeIterator<T extends Comparable<Object>>
   @protected
   T advance(T? current);
 
-  /// Whether [value] has reached or passed [end], respecting [inclusive] and
-  /// the sign of [step].
+  /// Whether [value] has reached or passed [_end], respecting the bound's
+  /// inclusivity and the sign of [step].
+  ///
+  /// Delegates the inclusivity distinction to [Bound.compare] so a single
+  /// comparison covers both the inclusive and exclusive cases.
   bool _isDone(T value) {
-    final comparison = value.compareTo(end);
-    if (step > 0) {
-      return inclusive ? comparison > 0 : comparison >= 0;
-    }
-    return inclusive ? comparison < 0 : comparison <= 0;
+    final comparison = _end.compare(value, _direction);
+    return _direction > 0 ? comparison >= 0 : comparison <= 0;
   }
 
-  /// Whether [value] lies within the bounds of this range, respecting
-  /// [inclusive] and the sign of [step].
+  /// Whether [value] lies within the bounds of this range, respecting the
+  /// inclusivity of [_end] and the sign of [step].
   ///
-  /// This is a pure bounds check using [Comparable.compareTo] — it does not
-  /// consume the iterator.
+  /// This is a pure bounds check using [Bound.compare] — it does not consume
+  /// the iterator. The start is always an inclusive lower bound, so it is
+  /// compared directly against [start]; the end bound's inclusivity is
+  /// encoded in [Bound.compare] itself, so no boolean branch is needed.
   bool contains(T value) {
-    final startCmp = value.compareTo(start);
-    final endCmp = value.compareTo(end);
-    if (step > 0) {
-      return startCmp >= 0 && (inclusive ? endCmp <= 0 : endCmp < 0);
+    final dir = _direction;
+    final startComparison = value.compareTo(start);
+    final endComparison = _end.compare(value, dir);
+    if (dir > 0) {
+      return startComparison >= 0 && endComparison < 0;
     }
-    return startCmp <= 0 && (inclusive ? endCmp >= 0 : endCmp > 0);
+    return startComparison <= 0 && endComparison > 0;
   }
 
   /// Whether every element of [other] lies within the bounds of this range,
@@ -91,12 +97,12 @@ abstract class RangeIterator<T extends Comparable<Object>>
   /// consume either iterator and ignores [step] and iteration direction.
   ///
   /// [other.start] and [other.end] are each checked against this range's
-  /// bounds. When [other.inclusive] is `false` the last element of [other]
+  /// bounds. When [other]'s end bound is exclusive the last element of [other]
   /// is strictly before/after [other.end], so [other.end] need not itself be
   /// contained.
   bool containsRange(RangeIterator<T> other) {
     if (!contains(other.start)) return false;
-    return other.inclusive ? contains(other.end) : true;
+    return !other.inclusive || contains(other.end);
   }
 
   /// Throws a [StateError] before the first [moveNext] or after exhaustion,
@@ -113,7 +119,8 @@ abstract class RangeIterator<T extends Comparable<Object>>
 
   /// Advances via [advance] from [start] on the first call, then by [step]
   /// thereafter, stopping when [end] is reached. The stop direction depends
-  /// on the sign of [step], and whether [end] is included depends on [inclusive].
+  /// on the sign of [step], and whether [end] is included is encoded in
+  /// [_end]'s [Bound.compare].
   @override
   bool moveNext() {
     final next = advance(_current);
