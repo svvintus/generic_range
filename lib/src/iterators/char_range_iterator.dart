@@ -18,10 +18,13 @@ class CharRangeIterator extends RangeIterator<String> {
   /// [start] and [end] are [Bound]s; pass [InclusiveBound] for [end] to
   /// include it in the range. Asserts that both bound values are single
   /// characters.
-  CharRangeIterator(Bound<String> start, Bound<String> end, {this.step = 1})
-    : assert(start.value.length == 1, "'start' must be a single character"),
-      assert(end.value.length == 1, "'end' must be a single character"),
-      super.checked(start, end, step);
+  CharRangeIterator(
+    StartBound<String> start,
+    EndBound<String> end, {
+    this.step = 1,
+  }) : assert(start.value.length == 1, "'start' must be a single character"),
+       assert(end.value.length == 1, "'end' must be a single character"),
+       super.checked(start, end, step);
 
   @override
   final int step;

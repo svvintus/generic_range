@@ -16,8 +16,8 @@ class DurationRangeIterator extends RangeIterator<Duration> {
   /// [start] and [end] are [Bound]s; pass [InclusiveBound] for [end] to
   /// include it in the range.
   DurationRangeIterator(
-    Bound<Duration> start,
-    Bound<Duration> end, {
+    StartBound<Duration> start,
+    EndBound<Duration> end, {
     Duration step = const Duration(seconds: 1),
   }) : _stepDuration = step,
        super.checked(start, end, step.inMicroseconds);

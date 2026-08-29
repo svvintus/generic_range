@@ -12,15 +12,18 @@ import 'package:range_generic/src/iterators/range_iterator.dart';
 ///
 /// Note: floating-point accumulation means yielded values may carry minor
 /// rounding error; callers needing exact arithmetic should prefer
-/// [IntRangeIterator].
+/// `IntRangeIterator`.
 /// {@endtemplate}
 class DoubleRangeIterator extends RangeIterator<double> {
   /// {@macro double_range_iterator}
   ///
   /// [start] and [end] are [Bound]s; pass [InclusiveBound] for [end] to
   /// include it in the range.
-  DoubleRangeIterator(Bound<double> start, Bound<double> end, {this.step = 1})
-    : super.checked(start, end, step);
+  DoubleRangeIterator(
+    StartBound<double> start,
+    EndBound<double> end, {
+    this.step = 1,
+  }) : super.checked(start, end, step);
 
   @override
   final double step;

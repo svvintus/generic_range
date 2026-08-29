@@ -36,7 +36,7 @@ extension DoubleRangeExtension on double {
 
 /// Extension on [String] enabling `start.to(end)` syntax for [Range.chars].
 ///
-/// Both [this] and [end] must be single-character strings.
+/// Both `this` and `end` must be single-character strings.
 extension CharRangeExtension on String {
   /// Creates an exclusive [Range] from this character to [end] (exclusive)
   /// with the default step of `1` code unit.

@@ -12,14 +12,16 @@ void main() {
     group('construction', () {
       test('can be instantiated from a RangeIterator', () {
         expect(
-          Range<int, IntRangeIterator>(IntRangeIterator(Bound(0), Bound(5))),
+          Range<int, IntRangeIterator>(
+            IntRangeIterator(StartBound(Bound(0)), EndBound(Bound(5))),
+          ),
           isNotNull,
         );
       });
 
       test('iterator delegates to the wrapped RangeIterator', () {
         final range = Range<int, IntRangeIterator>(
-          IntRangeIterator(Bound(0), Bound(3)),
+          IntRangeIterator(StartBound(Bound(0)), EndBound(Bound(3))),
         );
         expect(range.iterator, isA<IntRangeIterator>());
       });

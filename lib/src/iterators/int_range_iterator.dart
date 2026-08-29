@@ -15,7 +15,7 @@ class IntRangeIterator extends RangeIterator<int> {
   ///
   /// [start] and [end] are [Bound]s; pass [InclusiveBound] for [end] to
   /// include it in the range.
-  IntRangeIterator(Bound<int> start, Bound<int> end, {this.step = 1})
+  IntRangeIterator(StartBound<int> start, EndBound<int> end, {this.step = 1})
     : super.checked(start, end, step);
 
   @override

@@ -8,36 +8,36 @@ void main() {
   group('DoubleRangeIterator', () {
     group('construction', () {
       test('can be instantiated', () {
-        expect(DoubleRangeIterator(Bound(0.0), Bound(10.0)), isNotNull);
+        expect(DoubleRangeIterator(StartBound(Bound(0.0)), EndBound(Bound(10.0))), isNotNull);
       });
 
       test('preserves start, end, and step', () {
-        final range = DoubleRangeIterator(Bound(2.0), Bound(6.0));
+        final range = DoubleRangeIterator(StartBound(Bound(2.0)), EndBound(Bound(6.0)));
         expect(range.start, 2);
         expect(range.end, 6);
         expect(range.step, 1);
 
-        final stepped = DoubleRangeIterator(Bound(0.0), Bound(10.0), step: 0.5);
+        final stepped = DoubleRangeIterator(StartBound(Bound(0.0)), EndBound(Bound(10.0)), step: 0.5);
         expect(stepped.step, 0.5);
       });
 
       test('asserts when step is zero', () {
         expect(
-          () => DoubleRangeIterator(Bound(0.0), Bound(10.0), step: 0),
+          () => DoubleRangeIterator(StartBound(Bound(0.0)), EndBound(Bound(10.0)), step: 0),
           throwsA(isA<AssertionError>()),
         );
       });
 
       test('asserts when end is unreachable with a positive step', () {
         expect(
-          () => DoubleRangeIterator(Bound(6.0), Bound(2.0), step: 1),
+          () => DoubleRangeIterator(StartBound(Bound(6.0)), EndBound(Bound(2.0)), step: 1),
           throwsA(isA<AssertionError>()),
         );
       });
 
       test('asserts when end is unreachable with a negative step', () {
         expect(
-          () => DoubleRangeIterator(Bound(2.0), Bound(6.0), step: -1),
+          () => DoubleRangeIterator(StartBound(Bound(2.0)), EndBound(Bound(6.0)), step: -1),
           throwsA(isA<AssertionError>()),
         );
       });
@@ -53,7 +53,7 @@ void main() {
       }
 
       test('yields the half-open interval [start, end)', () {
-        expect(toList(DoubleRangeIterator(Bound(2.0), Bound(6.0))), [
+        expect(toList(DoubleRangeIterator(StartBound(Bound(2.0)), EndBound(Bound(6.0)))), [
           2,
           3,
           4,
@@ -62,15 +62,15 @@ void main() {
       });
 
       test('is empty when start == end', () {
-        expect(toList(DoubleRangeIterator(Bound(5.0), Bound(5.0))), isEmpty);
+        expect(toList(DoubleRangeIterator(StartBound(Bound(5.0)), EndBound(Bound(5.0)))), isEmpty);
       });
 
       test('yields a single element when end - start <= step', () {
-        expect(toList(DoubleRangeIterator(Bound(3.0), Bound(4.0))), [3]);
+        expect(toList(DoubleRangeIterator(StartBound(Bound(3.0)), EndBound(Bound(4.0)))), [3]);
       });
 
       test('supports a range starting at a negative value', () {
-        expect(toList(DoubleRangeIterator(Bound(-3.0), Bound(2.0))), [
+        expect(toList(DoubleRangeIterator(StartBound(Bound(-3.0)), EndBound(Bound(2.0)))), [
           -3,
           -2,
           -1,
@@ -80,7 +80,7 @@ void main() {
       });
 
       test('length can be computed by consuming the iterator', () {
-        final range = DoubleRangeIterator(Bound(2.0), Bound(6.0));
+        final range = DoubleRangeIterator(StartBound(Bound(2.0)), EndBound(Bound(6.0)));
         var count = 0;
         while (range.moveNext()) {
           count++;
@@ -90,7 +90,7 @@ void main() {
 
       test('supports fractional values', () {
         expect(
-          toList(DoubleRangeIterator(Bound(1.5), Bound(4.5))),
+          toList(DoubleRangeIterator(StartBound(Bound(1.5)), EndBound(Bound(4.5)))),
           [1.5, 2.5, 3.5],
         );
       });
@@ -106,35 +106,35 @@ void main() {
       }
 
       test('default step is 1', () {
-        final range = DoubleRangeIterator(Bound(2.0), Bound(6.0));
+        final range = DoubleRangeIterator(StartBound(Bound(2.0)), EndBound(Bound(6.0)));
         expect(range.step, 1);
         expect(toList(range), [2, 3, 4, 5]);
       });
 
       test('fractional step skips values between increments', () {
         expect(
-          toList(DoubleRangeIterator(Bound(0.0), Bound(2.0), step: 0.5)),
+          toList(DoubleRangeIterator(StartBound(Bound(0.0)), EndBound(Bound(2.0)), step: 0.5)),
           [0, 0.5, 1, 1.5],
         );
       });
 
       test('fractional step stops before end at a non-aligned value', () {
         expect(
-          toList(DoubleRangeIterator(Bound(0.0), Bound(2.2), step: 0.5)),
+          toList(DoubleRangeIterator(StartBound(Bound(0.0)), EndBound(Bound(2.2)), step: 0.5)),
           [0, 0.5, 1, 1.5, 2],
         );
       });
 
       test('negative step descends toward end', () {
         expect(
-          toList(DoubleRangeIterator(Bound(6.0), Bound(2.0), step: -1)),
+          toList(DoubleRangeIterator(StartBound(Bound(6.0)), EndBound(Bound(2.0)), step: -1)),
           [6, 5, 4, 3],
         );
       });
 
       test('negative fractional step skips values between decrements', () {
         expect(
-          toList(DoubleRangeIterator(Bound(2.0), Bound(0.0), step: -0.5)),
+          toList(DoubleRangeIterator(StartBound(Bound(2.0)), EndBound(Bound(0.0)), step: -0.5)),
           [2, 1.5, 1, 0.5],
         );
       });
@@ -143,7 +143,7 @@ void main() {
         'negative fractional step stops before end at a non-aligned value',
         () {
           final result = toList(
-            DoubleRangeIterator(Bound(2.2), Bound(0.0), step: -0.5),
+            DoubleRangeIterator(StartBound(Bound(2.2)), EndBound(Bound(0.0)), step: -0.5),
           );
           expect(result.length, 5);
           expect(result[0], closeTo(2.2, 1e-9));
@@ -155,7 +155,7 @@ void main() {
       );
 
       test('step larger than the interval yields only start', () {
-        expect(toList(DoubleRangeIterator(Bound(0.0), Bound(3.0), step: 5)), [
+        expect(toList(DoubleRangeIterator(StartBound(Bound(0.0)), EndBound(Bound(3.0)), step: 5)), [
           0,
         ]);
       });
@@ -163,12 +163,12 @@ void main() {
 
     group('iterator contract', () {
       test('current throws StateError before moveNext', () {
-        final range = DoubleRangeIterator(Bound(0.0), Bound(3.0));
+        final range = DoubleRangeIterator(StartBound(Bound(0.0)), EndBound(Bound(3.0)));
         expect(() => range.current, throwsStateError);
       });
 
       test('current throws StateError after exhaustion', () {
-        final range = DoubleRangeIterator(Bound(0.0), Bound(2.0))
+        final range = DoubleRangeIterator(StartBound(Bound(0.0)), EndBound(Bound(2.0)))
           ..moveNext()
           ..moveNext();
         expect(range.moveNext(), isFalse);
@@ -176,11 +176,11 @@ void main() {
       });
 
       test('moveNext returns false for an empty range', () {
-        expect(DoubleRangeIterator(Bound(5.0), Bound(5.0)).moveNext(), isFalse);
+        expect(DoubleRangeIterator(StartBound(Bound(5.0)), EndBound(Bound(5.0))).moveNext(), isFalse);
       });
 
       test('moveNext advances current one step at a time', () {
-        final range = DoubleRangeIterator(Bound(10.0), Bound(12.0));
+        final range = DoubleRangeIterator(StartBound(Bound(10.0)), EndBound(Bound(12.0)));
 
         expect(range.moveNext(), isTrue);
         expect(range.current, 10);
@@ -192,7 +192,7 @@ void main() {
       });
 
       test('moveNext advances by a fractional step on each call', () {
-        final range = DoubleRangeIterator(Bound(0.0), Bound(1.0), step: 0.25);
+        final range = DoubleRangeIterator(StartBound(Bound(0.0)), EndBound(Bound(1.0)), step: 0.25);
 
         expect(range.moveNext(), isTrue);
         expect(range.current, 0);
@@ -210,7 +210,7 @@ void main() {
       });
 
       test('moveNext advances by a negative fractional step', () {
-        final range = DoubleRangeIterator(Bound(1.0), Bound(0.0), step: -0.25);
+        final range = DoubleRangeIterator(StartBound(Bound(1.0)), EndBound(Bound(0.0)), step: -0.25);
 
         expect(range.moveNext(), isTrue);
         expect(range.current, 1);
@@ -239,7 +239,7 @@ void main() {
 
       test('includes end when inclusive is true', () {
         expect(
-          toList(DoubleRangeIterator(Bound(2.0), InclusiveBound(6.0))),
+          toList(DoubleRangeIterator(StartBound(Bound(2.0)), EndBound(InclusiveBound(6.0)))),
           [2, 3, 4, 5, 6],
         );
       });
@@ -247,7 +247,7 @@ void main() {
       test('descending inclusive includes end', () {
         expect(
           toList(
-            DoubleRangeIterator(Bound(6.0), InclusiveBound(2.0), step: -1),
+            DoubleRangeIterator(StartBound(Bound(6.0)), EndBound(InclusiveBound(2.0)), step: -1),
           ),
           [6, 5, 4, 3, 2],
         );
@@ -256,7 +256,7 @@ void main() {
       test('inclusive with fractional step includes end when aligned', () {
         expect(
           toList(
-            DoubleRangeIterator(Bound(0.0), InclusiveBound(2.0), step: 0.5),
+            DoubleRangeIterator(StartBound(Bound(0.0)), EndBound(InclusiveBound(2.0)), step: 0.5),
           ),
           [0, 0.5, 1, 1.5, 2],
         );
@@ -267,7 +267,7 @@ void main() {
         () {
           expect(
             toList(
-              DoubleRangeIterator(Bound(0.0), InclusiveBound(2.2), step: 0.5),
+              DoubleRangeIterator(StartBound(Bound(0.0)), EndBound(InclusiveBound(2.2)), step: 0.5),
             ),
             [0, 0.5, 1, 1.5, 2],
           );
@@ -275,7 +275,7 @@ void main() {
       );
 
       test('empty range with inclusive yields a single element', () {
-        expect(toList(DoubleRangeIterator(Bound(5.0), InclusiveBound(5.0))), [
+        expect(toList(DoubleRangeIterator(StartBound(Bound(5.0)), EndBound(InclusiveBound(5.0)))), [
           5,
         ]);
       });
@@ -285,7 +285,7 @@ void main() {
         () {
           expect(
             toList(
-              DoubleRangeIterator(Bound(2.0), InclusiveBound(0.0), step: -0.5),
+              DoubleRangeIterator(StartBound(Bound(2.0)), EndBound(InclusiveBound(0.0)), step: -0.5),
             ),
             [2, 1.5, 1, 0.5, 0],
           );
@@ -293,35 +293,35 @@ void main() {
       );
 
       test('default inclusive is false', () {
-        expect(DoubleRangeIterator(Bound(0.0), Bound(5.0)).inclusive, isFalse);
+        expect(DoubleRangeIterator(StartBound(Bound(0.0)), EndBound(Bound(5.0))).inclusive, isFalse);
       });
     });
 
     group('toString', () {
       test('renders in half-open notation when step is 1', () {
         expect(
-          DoubleRangeIterator(Bound(2.0), Bound(6.0)).toString(),
+          DoubleRangeIterator(StartBound(Bound(2.0)), EndBound(Bound(6.0))).toString(),
           '[2.0..6.0)',
         );
       });
 
       test('renders an empty range when step is 1', () {
         expect(
-          DoubleRangeIterator(Bound(5.0), Bound(5.0)).toString(),
+          DoubleRangeIterator(StartBound(Bound(5.0)), EndBound(Bound(5.0))).toString(),
           '[5.0..5.0)',
         );
       });
 
       test('includes the step when it is not 1', () {
         expect(
-          DoubleRangeIterator(Bound(0.0), Bound(2.0), step: 0.5).toString(),
+          DoubleRangeIterator(StartBound(Bound(0.0)), EndBound(Bound(2.0)), step: 0.5).toString(),
           '[0.0..2.0:0.5)',
         );
       });
 
       test('includes a negative step', () {
         expect(
-          DoubleRangeIterator(Bound(6.0), Bound(2.0), step: -1).toString(),
+          DoubleRangeIterator(StartBound(Bound(6.0)), EndBound(Bound(2.0)), step: -1).toString(),
           '[6.0..2.0:-1.0)',
         );
       });

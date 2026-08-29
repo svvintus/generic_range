@@ -20,13 +20,15 @@ class Range<T extends Comparable<Object>, E extends RangeIterator<T>>
     int end, {
     int step = 1,
     bool inclusive = false,
-  }) => Range<int, IntRangeIterator>(
-    IntRangeIterator(
-      Bound(start),
-      inclusive ? InclusiveBound(end) : Bound(end),
-      step: step,
-    ),
-  );
+  }) {
+    return Range<int, IntRangeIterator>(
+      IntRangeIterator(
+        StartBound(Bound(start)),
+        EndBound(inclusive ? InclusiveBound(end) : Bound(end)),
+        step: step,
+      ),
+    );
+  }
 
   /// Creates a [Range] over [double] values in the interval `[start, end)`,
   /// advancing by [step]. When [inclusive] is `true`, [end] is included.
@@ -38,13 +40,15 @@ class Range<T extends Comparable<Object>, E extends RangeIterator<T>>
     double end, {
     double step = 1,
     bool inclusive = false,
-  }) => Range<double, DoubleRangeIterator>(
-    DoubleRangeIterator(
-      Bound(start),
-      inclusive ? InclusiveBound(end) : Bound(end),
-      step: step,
-    ),
-  );
+  }) {
+    return Range<double, DoubleRangeIterator>(
+      DoubleRangeIterator(
+        StartBound(Bound(start)),
+        EndBound(inclusive ? InclusiveBound(end) : Bound(end)),
+        step: step,
+      ),
+    );
+  }
 
   /// Creates a [Range] over [Duration] values in the interval
   /// `[start, end)`, advancing by [step]. When [inclusive] is `true`, [end] is
@@ -54,13 +58,15 @@ class Range<T extends Comparable<Object>, E extends RangeIterator<T>>
     Duration end, {
     Duration step = const Duration(seconds: 1),
     bool inclusive = false,
-  }) => Range<Duration, DurationRangeIterator>(
-    DurationRangeIterator(
-      Bound(start),
-      inclusive ? InclusiveBound(end) : Bound(end),
-      step: step,
-    ),
-  );
+  }) {
+    return Range<Duration, DurationRangeIterator>(
+      DurationRangeIterator(
+        StartBound(Bound(start)),
+        EndBound(inclusive ? InclusiveBound(end) : Bound(end)),
+        step: step,
+      ),
+    );
+  }
 
   /// Creates a [Range] over single-character [String] values in the interval
   /// `[start, end)`, advancing by [step] code units. When [inclusive] is
@@ -70,13 +76,15 @@ class Range<T extends Comparable<Object>, E extends RangeIterator<T>>
     String end, {
     int step = 1,
     bool inclusive = false,
-  }) => Range<String, CharRangeIterator>(
-    CharRangeIterator(
-      Bound(start),
-      inclusive ? InclusiveBound(end) : Bound(end),
-      step: step,
-    ),
-  );
+  }) {
+    return Range<String, CharRangeIterator>(
+      CharRangeIterator(
+        StartBound(Bound(start)),
+        EndBound(inclusive ? InclusiveBound(end) : Bound(end)),
+        step: step,
+      ),
+    );
+  }
 
   @override
   Iterator<T> get iterator => _range;
