@@ -4,14 +4,21 @@
 [![Powered by Mason](https://img.shields.io/endpoint?url=https%3A%2F%2Ftinyurl.com%2Fmason-badge)](https://github.com/felangel/mason)
 [![License: MIT][license_badge]][license_link]
 
-A Dart range implementation supporting `int` and single-character `String` sequences with configurable step, including descending ranges.
+A Dart range implementation supporting `int`, `double`, `Duration`, and single-character `String` sequences with configurable step, inclusive or exclusive end bounds, and descending ranges.
 
 ## Features
 
-- **Int ranges** — half-open `[start, end)` sequences of `int` values with an optional `step`.
-- **Char ranges** — half-open `[start, end)` sequences of single-character `String` values, advancing by code units.
-- **Custom step** — positive steps ascend, negative steps descend. Step must not be zero.
+- **Typed ranges** — built-in factories for `int`, `double`, `Duration`, and single-character `String` sequences.
+- **Inclusive or exclusive ends** — pass `inclusive: true` to include the end value: `[start, end]`. Defaults to half-open `[start, end)`.
+- **Explicit bound objects** — ranges are built from composable `Bound` types:
+  - `Bound(value)` → an `ExclusiveBound` (half-open end, the default).
+  - `InclusiveBound(value)` → an end that includes its value.
+  - `StartBound(bound)` → marks the range start; the start is always inclusive.
+  - `EndBound(bound)` → marks the range end, preserving the wrapped bound's inclusivity.
+- **Inclusivity encoded in comparison** — bounds implement `Comparable`, and inclusive vs. exclusive behavior is decided by `compareTo` alone: `0` means the point is at the bound (included), `-1` means the excluded edge. Callers never branch on an `isInclusive` flag.
+- **Custom step & descending** — positive steps ascend, negative steps descend. Step must not be zero.
 - **Iterable API** — `Range` mixes in `Iterable<T>`, so `toList`, `map`, `where`, `for-in`, `contains`, and friends work out of the box.
+- **Fluent syntax** — `1.to(4)`, `'a'.to('f')`, `0.0.to(2.0)`, or `Duration(seconds: 1).to(Duration(seconds: 4))`.
 - **Validation** — constructors assert that `end` is reachable from `start` given the sign of `step`.
 
 ## Installation 💻
@@ -46,8 +53,38 @@ Range.ints(0, 10, step: 2).toList();
 // Descending: [6, 5, 4, 3]
 Range.ints(6, 2, step: -1).toList();
 
+// Inclusive end: [2, 3, 4, 5, 6]
+Range.ints(2, 6, inclusive: true).toList();
+
+// Inclusive descending: [6, 5, 4, 3, 2]
+Range.ints(6, 2, step: -1, inclusive: true).toList();
+
 // Empty range: []
 Range.ints(5, 5).toList();
+```
+
+### Double ranges
+
+```dart
+// [0.0, 0.5, 1.0, 1.5]
+Range.doubles(0, 2, step: 0.5).toList();
+
+// Inclusive end: [0.0, 0.5, 1.0, 1.5, 2.0]
+Range.doubles(0, 2, step: 0.5, inclusive: true).toList();
+```
+
+### Duration ranges
+
+```dart
+// [0s, 1s, 2s, 3s]
+Range.durations(Duration.zero, Duration(seconds: 4)).toList();
+
+// With a custom step: [0s, 2s, 4s]
+Range.durations(
+  Duration.zero,
+  Duration(seconds: 6),
+  step: Duration(seconds: 2),
+).toList();
 ```
 
 ### Char ranges
@@ -61,16 +98,42 @@ Range.chars('a', 'k', step: 2).toList();
 
 // Descending: ['f', 'e', 'd', 'c', 'b']
 Range.chars('f', 'a', step: -1).toList();
+
+// Inclusive end: ['a', 'b', 'c', 'd', 'e', 'f']
+Range.chars('a', 'f', inclusive: true).toList();
 ```
 
-### Direct iterator use
-
-`IntRangeIterator` and `CharRangeIterator` implement `Iterator<T>` and can be consumed directly:
+### Fluent `to` syntax
 
 ```dart
-final range = IntRangeIterator(0, 3);
+1.to(4);                      // [1, 2, 3]
+0.0.to(2.0);                  // [0.0, 1.0]
+'a'.to('f');                  // [a, b, c, d, e]
+Duration(seconds: 1)
+  .to(Duration(seconds: 4));  // [1s, 2s, 3s]
+```
+
+### Direct iterator use with StartBound and EndBound
+
+Iterators such as `IntRangeIterator` take a `StartBound` and an `EndBound`, each wrapping the inclusivity choice (`Bound(v)` for exclusive, `InclusiveBound(v)` for inclusive):
+
+```dart
+// Exclusive end: prints 0, 1, 2
+final range = IntRangeIterator(
+  StartBound(Bound(0)),
+  EndBound(Bound(3)),
+);
 while (range.moveNext()) {
-  print(range.current); // 0, 1, 2
+  print(range.current);
+}
+
+// Inclusive end: prints 0, 1, 2, 3
+final inclusive = IntRangeIterator(
+  StartBound(Bound(0)),
+  EndBound(InclusiveBound(3)),
+);
+while (inclusive.moveNext()) {
+  print(inclusive.current);
 }
 ```
 
@@ -78,10 +141,13 @@ Each iterator is single-use; create a new instance to traverse the range again.
 
 ## Architecture
 
-- `RangeIterator<T>` — abstract base combining `Iterator<T>` with `Comparable` bounds and a `num step`. Provides shared validation via the `RangeIterator.checked` constructor.
-- `IntRangeIterator` — `RangeIterator<int>` over a contiguous `[start, end)` interval.
-- `CharRangeIterator` — `RangeIterator<String>` over single-character values, advancing by UTF-16 code units.
-- `Range<T, E>` — an `Iterable<T>` wrapper that delegates iteration to a `RangeIterator`, with `Range.ints` and `Range.chars` static factories.
+- `Bound<T>` — abstract `Comparable` interface encoding whether a point lies before, at, or past a bound, with inclusivity expressed through the comparison result.
+- `ExclusiveBound<T>` / `InclusiveBound<T>` — concrete bounds; `Bound(v)` is shorthand for `ExclusiveBound(v)`.
+- `StartBound<T>` / `EndBound<T>` — role markers that wrap a `Bound` so the range's start and end are explicit in the type system. The start is always inclusive; the end keeps the wrapped bound's inclusivity.
+- `RangeIterator<T>` — abstract base combining `Iterator<T>` with the `StartBound`/`EndBound` pair and a `num step`. Shared validation lives in the `RangeIterator.checked` constructor.
+- `IntRangeIterator`, `DoubleRangeIterator`, `CharRangeIterator`, `DurationRangeIterator` — concrete iterators over their respective value types.
+- `Range<T, E>` — an `Iterable<T>` wrapper delegating iteration to a `RangeIterator`, with `Range.ints`, `Range.doubles`, `Range.chars`, and `Range.durations` static factories.
+- `range_extension.dart` — `start.to(end)` convenience extensions for each supported type.
 
 ---
 
